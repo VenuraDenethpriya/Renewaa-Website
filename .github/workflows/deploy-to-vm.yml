@@ -1,0 +1,58 @@
+name: Deploy to VM
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: ./renewaa-website
+
+      - name: Lint application
+        run: npm run lint
+        working-directory: ./renewaa-website
+
+      - name: Build application
+        run: npm run build
+        working-directory: ./renewaa-website
+
+      - name: Compress build output
+        run: cd ./renewaa-website/out && zip -r ../../out.zip .
+
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.GODADDY_VM_PRIVATE_KEY }}
+          VM_HOST: renewaa.com
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy and Extract
+        env:
+          VM_HOST: renewaa.com
+          VM_USER: enm2lpeddb9w
+          VM_ENV: ${{ secrets.GODADDY_VM_ENV }}
+        run: |
+          scp -i ~/.ssh/deploy_key out.zip ${VM_USER}@${VM_HOST}:/home/enm2lpeddb9w/public_html/out.zip
+          ssh -i ~/.ssh/deploy_key ${VM_USER}@${VM_HOST} "
+            cd /home/enm2lpeddb9w/public_html && \
+            find . -mindepth 1 ! -name 'out.zip' -delete && \
+            unzip -o out.zip && \
+            rm out.zip && \
+            echo \"$VM_ENV\" > .env
+          "

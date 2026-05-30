@@ -1,0 +1,12 @@
+# Redirects for Cloudflare Pages
+# Format: /source /destination 301
+
+# Redirect broken pages to homepage sections
+/contact        /#contact       301
+/contact.html   /#contact       301
+/contact-us     /#contact       301
+/about          /#about         301
+/projects       /#portfolio     301
+/project        /#portfolio     301
+/home           /               301
+/index.html     /               301

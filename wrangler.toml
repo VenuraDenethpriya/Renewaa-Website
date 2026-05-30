@@ -1,0 +1,7 @@
+name = "renewaa-website"
+# This file is used to configure the Cloudflare Pages deployment.
+# It explicitly enables the Node.js compatibility flag to resolve the build error.
+
+compatibility_date = "2025-10-11"
+compatibility_flags = [ "nodejs_compat" ]
+pages_build_output_dir = "renewaa-website/out"
